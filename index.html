@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SpotMe — Fitness Dating</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+:root{
+  --bg:#0D0B14;--surface:#13101E;--elevated:#1C1828;
+  --border:#2D2840;--border2:#3D3655;
+  --text:#F5F7FA;--muted:#A0A6B1;--subtle:#6B7280;
+
+  /* VOLT — fitness, verification, goals, CTAs, active nav */
+  --volt:#C8FF00;--volt2:#A8D900;--volt-dim:rgba(200,255,0,.12);
+  --volt-glow:rgba(200,255,0,.2);
+
+  /* ROSE — romance, likes, matches, unread, chat send */
+  --rose:#FF6B9D;--rose2:#E0547F;--rose-dim:rgba(255,107,157,.12);
+  --rose-glow:rgba(255,107,157,.2);
+
+  /* aliases so existing var(--green) refs still work */
+  --green:var(--volt);--green2:var(--volt2);--green-dim:var(--volt-dim);
+
+  --blue:#00C2FF;--blue2:#0095CC;--blue-dim:rgba(0,194,255,.12);
+  --danger:#FF4D6D;--warn:#FFB020;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:24px;--r-full:999px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#09060F;font-family:'Inter',-apple-system,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+#app{width:100%;height:100%;display:flex;align-items:flex-start;justify-content:center}
+.shell{
+  width:100%;max-width:430px;height:100dvh;height:100vh;
+  background:var(--bg);position:relative;overflow:hidden;
+  display:flex;flex-direction:column;margin:0 auto;
+}
+
+/* ── Screens ── */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;background:var(--bg);z-index:1}
+.screen.active{display:flex;z-index:10}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── Typography ── */
+.t-hero{font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1.1}
+.t-title{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.t-head{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.t-body{font-size:15px;line-height:1.55}
+.t-sm{font-size:13px;color:var(--muted);line-height:1.5}
+.t-xs{font-size:11px;color:var(--subtle);letter-spacing:.02em}
+.t-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--subtle)}
+.gradient-text{background:linear-gradient(135deg,var(--volt),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ── Buttons ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;height:52px;border-radius:var(--r-xl);font-weight:700;font-size:15px;letter-spacing:-.01em;border:none;cursor:pointer;width:100%;transition:all .15s ease;position:relative;overflow:hidden}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--green);color:#0a0a0a}
+.btn-primary:active{background:var(--green2)}
+.btn-secondary{background:rgba(255,255,255,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--text);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn-secondary:active{background:rgba(255,255,255,.1)}
+.btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-ghost{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--muted);border:1px solid rgba(255,255,255,.08)}
+.btn-danger{background:rgba(255,77,109,.12);color:var(--danger);border:1px solid rgba(255,77,109,.3)}
+.btn-sm{height:40px;font-size:13px;border-radius:var(--r-lg)}
+.btn-icon{width:44px;height:44px;min-width:44px;border-radius:50%;background:rgba(255,255,255,.07);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0}
+.btn-icon:active{transform:scale(.9);background:rgba(255,255,255,.12)}
+.btn-icon svg{width:18px;height:18px;stroke:var(--muted)}
+.btn-icon.light svg{stroke:var(--text)}
+
+/* ── Top bar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safe-top) + 12px) 20px 12px;flex-shrink:0;background:rgba(13,11,20,.82);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.06);position:relative;z-index:20}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.05em}
+.logo span{color:var(--green)}
+
+/* ── Bottom nav ── */
+.botnav{display:flex;background:rgba(13,11,20,.88);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border-top:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 -4px 24px rgba(0,0,0,.4);padding:10px 0 calc(var(--safe-bot) + 10px);flex-shrink:0;position:relative;z-index:20}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .15s;padding:4px 0}
+.nav-item svg{width:22px;height:22px;stroke:var(--subtle);transition:stroke .15s}
+.nav-item span{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);transition:color .15s}
+.nav-item.active svg{stroke:var(--volt)}
+.nav-item.active span{color:var(--volt)}
+.nav-item.nav-rose.active svg{stroke:var(--rose)}
+.nav-item.nav-rose.active span{color:var(--rose)}
+.nav-item:active svg{stroke:var(--text)}
+.nav-badge{position:relative}
+.nav-badge::after{content:attr(data-count);position:absolute;top:-6px;right:-10px;background:var(--rose);color:#fff;border-radius:99px;font-size:9px;font-weight:800;padding:1px 5px;min-width:16px;text-align:center}
+
+/* ── Form ── */
+.field{display:flex;flex-direction:column;gap:6px}
+.input{background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);border-radius:var(--r-md);padding:14px 16px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s;width:100%;min-height:52px}
+.input:focus{border-color:var(--volt);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 3px rgba(200,255,0,.1)}
+.input::placeholder{color:var(--subtle)}
+textarea.input{min-height:100px;resize:none;line-height:1.55}
+.input:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── Pill select ── */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:8px 15px;border-radius:var(--r-full);border:1.5px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;min-height:40px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pill:active{transform:scale(.94)}
+.pill.on{background:var(--green-dim);color:var(--green);border-color:var(--green)}
+
+/* ── Tags ── */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--r-full);font-size:11px;font-weight:700;letter-spacing:.01em;background:var(--elevated);color:var(--muted);border:1px solid var(--border);white-space:nowrap}
+.tag.green{background:var(--volt-dim);color:var(--volt);border-color:rgba(200,255,0,.25)}
+.tag.blue{background:var(--blue-dim);color:var(--blue);border-color:rgba(0,194,255,.25)}
+
+/* ── Verified badge ── */
+.vbadge{display:inline-flex;align-items:center;gap:3px;background:var(--volt-dim);color:var(--volt);border:1px solid rgba(200,255,0,.3);border-radius:var(--r-full);padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.vbadge svg{width:11px;height:11px;stroke:var(--volt)}
+
+/* ── Compat chip ── */
+.compat{display:inline-flex;align-items:center;gap:5px;background:var(--volt-dim);color:var(--volt);border:1px solid rgba(200,255,0,.3);border-radius:var(--r-full);padding:4px 11px;font-size:12px;font-weight:800}
+.compat svg{width:12px;height:12px;stroke:var(--volt)}
+
+/* ── Divider ── */
+.div{height:1px;background:var(--border);margin:8px 0}
+
+/* ── Progress steps ── */
+.prog-bar{display:flex;gap:4px;padding:0 20px 14px;flex-shrink:0}
+.prog-step{flex:1;height:3px;border-radius:99px;background:var(--border);transition:background .3s}
+.prog-step.done{background:var(--green)}
+.prog-step.cur{background:rgba(200,255,0,.4)}
+
+/* ── Glass card (liquid glass) ── */
+.glass{background:rgba(255,255,255,.04);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.09);border-radius:var(--r-2xl);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.2),0 8px 32px rgba(0,0,0,.4)}
+
+/* ── Swipe cards ── */
+.swipe-area{flex:1;position:relative;padding:0 16px;overflow:hidden}
+.card-wrap{position:absolute;inset:0;margin:0 16px}
+.swipe-card{position:absolute;inset:0;border-radius:var(--r-2xl);overflow:hidden;cursor:grab;user-select:none;touch-action:none;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.swipe-card:active{cursor:grabbing}
+.card-photo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.card-emoji{font-size:130px;filter:drop-shadow(0 8px 32px rgba(0,0,0,.5))}
+.card-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(9,6,20,.97) 0%,rgba(9,6,20,.5) 45%,transparent 72%)}
+.card-info{position:absolute;bottom:0;left:0;right:0;padding:20px 18px 24px}
+.card-name{font-size:28px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.card-meta{font-size:13px;color:rgba(245,247,250,.7);margin-top:3px;display:flex;align-items:center;gap:6px}
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.card-compat{margin-top:10px;display:flex;align-items:center;gap:8px}
+.like-stamp{position:absolute;top:28px;left:18px;border:3px solid var(--rose);color:var(--rose);border-radius:10px;padding:5px 14px;font-size:20px;font-weight:900;transform:rotate(-15deg);opacity:0;transition:opacity .15s;letter-spacing:.06em;text-shadow:0 0 20px var(--rose-glow)}
+.nope-stamp{position:absolute;top:28px;right:18px;border:3px solid var(--danger);color:var(--danger);border-radius:10px;padding:5px 14px;font-size:20px;font-weight:900;transform:rotate(15deg);opacity:0;transition:opacity .15s;letter-spacing:.06em}
+.super-stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:3px solid var(--warn);color:var(--warn);border-radius:10px;padding:5px 14px;font-size:20px;font-weight:900;opacity:0;transition:opacity .15s;letter-spacing:.06em}
+
+/* ── Action buttons ── */
+.actions{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 20px 8px;flex-shrink:0}
+.act-btn{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;transition:all .15s;box-shadow:0 6px 20px rgba(0,0,0,.35);flex-shrink:0}
+.act-btn:active{transform:scale(.86)}
+.act-btn.pass{background:rgba(255,255,255,.07);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);border:1.5px solid rgba(255,77,109,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 6px 24px rgba(0,0,0,.4)}
+.act-btn.pass svg{stroke:var(--danger);width:22px;height:22px}
+.act-btn.spr{background:rgba(255,255,255,.07);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);border:1.5px solid rgba(255,176,32,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 6px 24px rgba(0,0,0,.4)}
+.act-btn.spr svg{stroke:var(--warn);width:20px;height:20px}
+.act-btn.like{background:var(--rose);width:70px;height:70px;box-shadow:0 8px 28px var(--rose-glow)}
+.act-btn.like svg{stroke:#fff;width:26px;height:26px}
+
+/* ── Match overlay ── */
+.match-overlay{position:absolute;inset:0;z-index:200;background:rgba(9,6,20,.95);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.match-overlay::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,157,.22) 0%,transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.match-overlay.show{display:flex}
+.match-big{font-size:40px;font-weight:900;letter-spacing:-.04em}
+.match-avatars{display:flex;gap:-12px;margin:24px 0;position:relative}
+.match-av{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:50px}
+.match-av:first-child{border:3px solid var(--volt);background:var(--elevated);z-index:1}
+.match-av:last-child{border:3px solid var(--rose);background:var(--elevated);margin-left:-20px;box-shadow:0 0 24px var(--rose-glow)}
+
+/* ── Photo grid ── */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px}
+.photo-slot{aspect-ratio:3/4;border-radius:var(--r-lg);background:var(--elevated);border:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .15s}
+.photo-slot:active{border-color:var(--green)}
+.photo-slot.filled{border:none}
+.photo-slot svg{width:24px;height:24px;stroke:var(--subtle)}
+.photo-emoji{font-size:52px;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.photo-primary{position:absolute;bottom:5px;left:5px;background:var(--green);color:#0a0a0a;font-size:8px;font-weight:800;padding:2px 6px;border-radius:4px;letter-spacing:.05em;text-transform:uppercase}
+.photo-del{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
+.photo-del svg{width:11px;height:11px;stroke:#fff}
+
+/* ── Chat ── */
+.chat-bubble{max-width:75%;padding:11px 15px;font-size:14px;line-height:1.55;word-break:break-word;border-radius:20px}
+.chat-bubble.sent{background:var(--rose);color:#fff;font-weight:500;border-bottom-right-radius:4px;align-self:flex-end}
+.chat-bubble.recv{background:var(--elevated);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border)}
+.chat-time{font-size:10px;color:var(--subtle)}
+.chat-row{display:flex;flex-direction:column;gap:3px}
+.chat-row.sent{align-items:flex-end}
+.chat-row.recv{align-items:flex-start}
+.icebreakers{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;flex-shrink:0}
+.icebreakers::-webkit-scrollbar{display:none}
+.ice-chip{background:rgba(255,255,255,.06);backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);border-radius:var(--r-full);padding:8px 14px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;transition:all .15s;flex-shrink:0}
+.ice-chip:active{background:var(--volt-dim);color:var(--volt);border-color:rgba(200,255,0,.4)}
+
+/* ── Settings ── */
+.settings-section{background:rgba(255,255,255,.03);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:16px}
+.settings-row{display:flex;align-items:center;gap:14px;padding:15px 20px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:background .15s}
+.settings-row:last-child{border-bottom:none}
+.settings-row:active{background:rgba(255,255,255,.06)}
+.settings-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.settings-icon svg{width:18px;height:18px}
+.settings-label{font-size:15px;font-weight:500;flex:1}
+.settings-value{font-size:13px;color:var(--subtle)}
+.settings-arrow svg{width:16px;height:16px;stroke:var(--subtle)}
+.toggle{width:48px;height:28px;border-radius:99px;background:var(--border2);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ── Profile card (own) ── */
+.profile-photo{position:relative;margin:0 16px;height:320px;border-radius:var(--r-2xl);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.profile-photo-dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.profile-dot{height:3px;border-radius:99px;background:rgba(255,255,255,.4)}
+.profile-dot.on{background:var(--green);width:20px}
+.profile-dot:not(.on){width:6px}
+
+/* ── Stat card (admin) ── */
+.stat-card{background:rgba(255,255,255,.04);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);border-radius:var(--r-xl);padding:18px}
+.stat-num{font-size:34px;font-weight:900;letter-spacing:-.04em}
+
+/* ── Report row ── */
+.report-row{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.report-row:active{background:var(--elevated)}
+
+/* ── Modal overlay ── */
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.modal-backdrop.show{display:flex}
+.modal-sheet{background:rgba(19,16,30,.94);backdrop-filter:blur(40px) saturate(220%);-webkit-backdrop-filter:blur(40px) saturate(220%);border-radius:var(--r-2xl) var(--r-2xl) 0 0;width:100%;padding:8px 0 32px;border-top:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 -20px 60px rgba(0,0,0,.5)}
+.modal-handle{width:36px;height:4px;border-radius:99px;background:var(--border2);margin:10px auto 20px}
+.modal-title{font-size:18px;font-weight:800;letter-spacing:-.02em;padding:0 20px 16px}
+.modal-action{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;font-size:15px;font-weight:500}
+.modal-action:last-child{border-bottom:none}
+.modal-action:active{background:var(--elevated)}
+.modal-action svg{width:20px;height:20px}
+
+/* ── Toast ── */
+.toast{position:absolute;bottom:90px;left:16px;right:16px;background:rgba(28,24,40,.92);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 32px rgba(0,0,0,.5);border-radius:var(--r-xl);padding:14px 16px;display:flex;align-items:center;gap:12px;transform:translateY(16px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;z-index:400}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── Range ── */
+input[type=range]{width:100%;accent-color:var(--green);height:4px;cursor:pointer}
+
+/* ── Gradient photo backgrounds ── */
+.grad-1{background:linear-gradient(135deg,#0d1117 0%,#1a2744 40%,#0d2137 100%)}
+.grad-2{background:linear-gradient(135deg,#111827 0%,#1f1035 40%,#0c0e1a 100%)}
+.grad-3{background:linear-gradient(135deg,#0a1628 0%,#122210 50%,#0d1a0a 100%)}
+.grad-4{background:linear-gradient(135deg,#1a0a0a 0%,#2d1010 50%,#110a1a 100%)}
+.grad-5{background:linear-gradient(135deg,#0a1a1a 0%,#052030 50%,#001a10 100%)}
+
+/* ── Landing hero ── */
+.hero-glow{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(200,255,0,.15) 0%,transparent 70%);top:-80px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:0}
+
+/* ── Ambient screen glows ── */
+#s-land::before{content:'';position:absolute;width:520px;height:420px;border-radius:50%;background:radial-gradient(ellipse,rgba(200,255,0,.11) 0%,transparent 65%);top:-130px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:0}
+#s-land::after{content:'';position:absolute;width:380px;height:320px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,107,157,.12) 0%,transparent 65%);bottom:-60px;right:-80px;pointer-events:none;z-index:0}
+#s-disc::after{content:'';position:absolute;width:340px;height:220px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,107,157,.14) 0%,transparent 70%);bottom:70px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:0}
+#s-matches::before{content:'';position:absolute;width:420px;height:320px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,107,157,.09) 0%,transparent 65%);top:-60px;right:-100px;pointer-events:none;z-index:0}
+#s-chat::before{content:'';position:absolute;width:320px;height:220px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,107,157,.08) 0%,transparent 65%);top:-60px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:0}
+#s-profile::before{content:'';position:absolute;width:380px;height:280px;border-radius:50%;background:radial-gradient(ellipse,rgba(200,255,0,.07) 0%,transparent 65%);top:-60px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:0}
+#s-done::before{content:'';position:absolute;width:480px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,157,.16) 0%,transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+#s-thanks::before{content:'';position:absolute;width:480px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,157,.14) 0%,transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+
+/* ── Empty state ── */
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 24px;text-align:center}
+
+/* ── Slider label row ── */
+.slider-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+
+/* ── Nav demo ── */
+#demo-btn{position:fixed;bottom:calc(var(--safe-bot) + 80px);right:14px;z-index:9999;width:42px;height:42px;border-radius:50%;background:var(--elevated);border:1px solid var(--border2);box-shadow:0 4px 20px rgba(0,0,0,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+#demo-menu{display:none;position:fixed;bottom:calc(var(--safe-bot) + 130px);right:14px;background:rgba(21,23,28,.97);backdrop-filter:blur(16px);border:1px solid var(--border2);border-radius:var(--r-xl);padding:10px;z-index:9998;width:210px;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+#demo-menu .dm-label{font-size:9px;font-weight:800;color:var(--subtle);letter-spacing:.1em;text-transform:uppercase;padding:2px 6px 8px}
+#demo-menu .dm-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#demo-menu button{background:var(--elevated);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 6px;font-size:10px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;font-family:inherit}
+#demo-menu button:hover{background:var(--border2);color:var(--text)}
+</style>
+</head>
+<body>
+<div id="app"><div class="shell">
+
+<!-- ════════════════ LANDING ════════════════ -->
+<div class="screen active" id="s-land">
+<div class="scroll">
+  <div style="position:relative;padding:0">
+    <div class="hero-glow"></div>
+    <!-- Nav -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safe-top) + 16px) 20px 0;position:relative;z-index:1">
+      <div class="logo">Spot<span>Me</span></div>
+      <button class="btn btn-secondary btn-sm" style="width:auto;padding:0 18px" onclick="go('s-sign')">Sign in</button>
+    </div>
+    <!-- Hero -->
+    <div style="padding:36px 24px 28px;text-align:center;position:relative;z-index:1">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:var(--volt-dim);border:1px solid rgba(200,255,0,.25);border-radius:var(--r-full);padding:5px 14px;margin-bottom:20px">
+        <i data-lucide="shield-check" style="width:12px;height:12px;stroke:var(--volt)"></i>
+        <span style="font-size:10px;font-weight:700;color:var(--volt);letter-spacing:.08em;text-transform:uppercase">Free · 18+ · Verified profiles</span>
+      </div>
+      <h1 class="t-hero" style="margin-bottom:14px">Date people who<br><span class="gradient-text">actually train.</span></h1>
+      <p class="t-body" style="color:var(--muted);margin-bottom:28px;max-width:320px;margin-left:auto;margin-right:auto">SpotMe matches you by fitness goals, training style, and schedule — verified by your workouts, not your bio.</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <input class="input" type="email" placeholder="your@email.com" id="w-email">
+        <button class="btn btn-primary" onclick="joinWaitlist()">
+          <i data-lucide="zap" style="width:18px;height:18px;stroke:#0a0a0a"></i> Join the waitlist
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="go('s-sign')">Already in? <span style="color:var(--blue);font-weight:700">Sign in →</span></button>
+      </div>
+    </div>
+    <!-- Illustration card -->
+    <div style="margin:0 20px;border-radius:var(--r-2xl);background:linear-gradient(135deg,rgba(200,255,0,.06),rgba(255,107,157,.06));border:1px solid rgba(200,255,0,.12);padding:24px;display:flex;align-items:center;gap:16px">
+      <div style="font-size:44px">🏋️‍♂️</div>
+      <div>
+        <div style="font-size:15px;font-weight:700">Find your training partner</div>
+        <div class="t-sm" style="margin-top:4px">Goal-matched. Sweat-verified.</div>
+      </div>
+    </div>
+    <!-- Why -->
+    <div style="padding:28px 20px 0">
+      <div class="t-label" style="margin-bottom:14px">Why SpotMe</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:16px;display:flex;gap:14px;align-items:flex-start">
+          <div style="width:44px;height:44px;border-radius:12px;background:var(--volt-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i data-lucide="check-circle" style="width:22px;height:22px;stroke:var(--volt)"></i></div>
+          <div><div style="font-weight:700">Verified by sweat</div><div class="t-sm" style="margin-top:4px">Connect Strava — "trains 4×/week" becomes a fact.</div></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:16px;display:flex;gap:14px;align-items:flex-start">
+          <div style="width:44px;height:44px;border-radius:12px;background:var(--blue-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i data-lucide="target" style="width:22px;height:22px;stroke:var(--blue)"></i></div>
+          <div><div style="font-weight:700">Goal-matched</div><div class="t-sm" style="margin-top:4px">Cutting, bulking, Hyrox prep — find your mirror.</div></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:16px;display:flex;gap:14px;align-items:flex-start">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,176,32,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i data-lucide="users" style="width:22px;height:22px;stroke:var(--warn)"></i></div>
+          <div><div style="font-weight:700">Gym partner or date</div><div class="t-sm" style="margin-top:4px">Set your intention. Lower stakes, real connections.</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- How it works -->
+    <div style="padding:28px 20px">
+      <div class="t-label" style="margin-bottom:14px">How it works</div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);color:#0a0a0a;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+          <div class="t-sm">Sign up and verify your training in 60 seconds.</div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--blue);color:#0a0a0a;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+          <div class="t-sm">Get matched by goals + schedule, not just looks.</div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--volt-dim);color:var(--volt);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+          <div class="t-sm">Meet at a class, a lift, or a run. Keep it active.</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 20px 56px">
+      <button class="btn btn-primary" onclick="go('s-sign')">Get started — it's free <i data-lucide="arrow-right" style="width:18px;height:18px;stroke:#0a0a0a"></i></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ SIGN IN ════════════════ -->
+<div class="screen" id="s-sign">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-land')"><i data-lucide="arrow-left"></i></button>
+  <div class="logo">Spot<span>Me</span></div>
+  <div style="width:44px"></div>
+</div>
+<div class="scroll">
+  <div style="padding:8px 20px 0">
+    <div class="t-title" style="margin-bottom:6px">Welcome back 👋</div>
+    <div class="t-sm" style="margin-bottom:24px">Sign in to find your training partner.</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn btn-secondary" onclick="go('s-ob1')" style="border-color:var(--border2)">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+      <div style="display:flex;align-items:center;gap:12px"><div class="div" style="flex:1;margin:0"></div><span class="t-xs">OR</span><div class="div" style="flex:1;margin:0"></div></div>
+      <div class="field">
+        <label class="t-label">Email</label>
+        <input class="input" type="email" placeholder="you@example.com">
+      </div>
+      <button class="btn btn-primary" onclick="go('s-ob1')">
+        <i data-lucide="sparkles" style="width:18px;height:18px;stroke:#0a0a0a"></i> Send magic link
+      </button>
+      <div style="text-align:center;font-size:13px;color:var(--muted)">New here? <span style="color:var(--blue);font-weight:600;cursor:pointer" onclick="go('s-ob1')">Create account →</span></div>
+    </div>
+    <div style="padding:32px 0;text-align:center;font-size:11px;color:var(--subtle);line-height:1.7">
+      By continuing you agree to our <span style="color:var(--blue)">Terms</span> and <span style="color:var(--blue)">Privacy Policy</span>.<br>You must be 18+ to use SpotMe.
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ ONBOARDING 1 ════════════════ -->
+<div class="screen" id="s-ob1">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-sign')"><i data-lucide="arrow-left"></i></button>
+  <span class="t-xs">Step 1 of 4</span>
+  <div style="width:44px"></div>
+</div>
+<div class="prog-bar"><div class="prog-step done"></div><div class="prog-step cur"></div><div class="prog-step"></div><div class="prog-step"></div></div>
+<div class="scroll">
+  <div style="padding:0 20px">
+    <div class="t-title" style="margin-bottom:6px">The basics 👤</div>
+    <div class="t-sm" style="margin-bottom:24px">Quick setup — under 2 minutes.</div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="field"><label class="t-label">Display name</label><input class="input" value="Alex" placeholder="Alex"></div>
+      <div class="field">
+        <label class="t-label">Date of birth</label>
+        <input class="input" type="date" value="1996-04-15">
+        <span class="t-xs" style="padding-left:2px">Must be 18+. Permanent after set.</span>
+      </div>
+      <div class="field">
+        <label class="t-label">I am</label>
+        <div class="pills" id="g-sel">
+          <div class="pill on" onclick="pill(this,'g-sel')">Man</div>
+          <div class="pill" onclick="pill(this,'g-sel')">Woman</div>
+          <div class="pill" onclick="pill(this,'g-sel')">Non-binary</div>
+          <div class="pill" onclick="pill(this,'g-sel')">Other</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="t-label">Interested in</label>
+        <div class="pills" id="o-sel">
+          <div class="pill on" onclick="pill(this,'o-sel')">Women</div>
+          <div class="pill" onclick="pill(this,'o-sel')">Men</div>
+          <div class="pill" onclick="pill(this,'o-sel')">Everyone</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="t-label">I'm here for</label>
+        <div class="pills" id="l-sel">
+          <div class="pill on" onclick="pill(this,'l-sel')">Dating</div>
+          <div class="pill" onclick="pill(this,'l-sel')">Gym partner</div>
+          <div class="pill" onclick="pill(this,'l-sel')">Both</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="go('s-ob2')">Continue <i data-lucide="arrow-right" style="width:18px;height:18px;stroke:#0a0a0a"></i></button>
+    </div>
+    <div style="height:32px"></div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ ONBOARDING 2 ════════════════ -->
+<div class="screen" id="s-ob2">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-ob1')"><i data-lucide="arrow-left"></i></button>
+  <span class="t-xs">Step 2 of 4</span>
+  <div style="width:44px"></div>
+</div>
+<div class="prog-bar"><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step cur"></div><div class="prog-step"></div></div>
+<div class="scroll">
+  <div style="padding:0 20px">
+    <div class="t-title" style="margin-bottom:6px">Your training 💪</div>
+    <div class="t-sm" style="margin-bottom:24px">This drives your match score. Be honest.</div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="field">
+        <label class="t-label">Training style</label>
+        <div class="pills" id="ts-sel">
+          <div class="pill on" onclick="pill(this,'ts-sel')">🏋️ Lifting</div>
+          <div class="pill" onclick="pill(this,'ts-sel')">⚡ CrossFit</div>
+          <div class="pill" onclick="pill(this,'ts-sel')">🏃 Running</div>
+          <div class="pill" onclick="pill(this,'ts-sel')">🔥 Hyrox</div>
+          <div class="pill" onclick="pill(this,'ts-sel')">🧘 Yoga</div>
+          <div class="pill" onclick="pill(this,'ts-sel')">🥊 Combat</div>
+          <div class="pill" onclick="pill(this,'ts-sel')">🧗 Climbing</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="t-label">Current goal</label>
+        <div class="pills" id="cg-sel">
+          <div class="pill on" onclick="pill(this,'cg-sel')">🔻 Cut</div>
+          <div class="pill" onclick="pill(this,'cg-sel')">📈 Bulk</div>
+          <div class="pill" onclick="pill(this,'cg-sel')">⚖️ Maintain</div>
+          <div class="pill" onclick="pill(this,'cg-sel')">🏆 Event prep</div>
+          <div class="pill" onclick="pill(this,'cg-sel')">❤️ General health</div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="slider-row"><label class="t-label">Days per week</label><span style="font-size:15px;font-weight:800;color:var(--green)" id="freq-v">4</span></div>
+        <input type="range" min="1" max="7" value="4" oninput="document.getElementById('freq-v').textContent=this.value">
+        <div style="display:flex;justify-content:space-between"><span class="t-xs">1 day</span><span class="t-xs">7 days</span></div>
+      </div>
+      <div class="field">
+        <label class="t-label">Preferred time</label>
+        <div class="pills" id="pt-sel">
+          <div class="pill" onclick="pill(this,'pt-sel')">🌅 Early AM</div>
+          <div class="pill on" onclick="pill(this,'pt-sel')">☀️ Morning</div>
+          <div class="pill" onclick="pill(this,'pt-sel')">🕛 Midday</div>
+          <div class="pill" onclick="pill(this,'pt-sel')">🌆 Evening</div>
+          <div class="pill" onclick="pill(this,'pt-sel')">🌙 Late</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="t-label">Experience level</label>
+        <div class="pills" id="el-sel">
+          <div class="pill" onclick="pill(this,'el-sel')">🌱 Beginner</div>
+          <div class="pill on" onclick="pill(this,'el-sel')">⚡ Intermediate</div>
+          <div class="pill" onclick="pill(this,'el-sel')">🦁 Advanced</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="go('s-ob3')">Continue <i data-lucide="arrow-right" style="width:18px;height:18px;stroke:#0a0a0a"></i></button>
+    </div>
+    <div style="height:32px"></div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ ONBOARDING 3 — Photos ════════════════ -->
+<div class="screen" id="s-ob3">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-ob2')"><i data-lucide="arrow-left"></i></button>
+  <span class="t-xs">Step 3 of 4</span>
+  <div style="width:44px"></div>
+</div>
+<div class="prog-bar"><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step cur"></div></div>
+<div class="scroll">
+  <div style="padding:0 0 8px">
+    <div class="t-title" style="padding:0 20px;margin-bottom:4px">Add your photos 📸</div>
+    <div class="t-sm" style="padding:0 20px;margin-bottom:20px">Upload 2–6 photos. First is your primary. We compress automatically.</div>
+    <div class="photo-grid">
+      <div class="photo-slot filled">
+        <div class="photo-emoji grad-3">🏋️</div>
+        <div class="photo-primary">Primary</div>
+        <div class="photo-del"><i data-lucide="x" style="width:11px;height:11px;stroke:#fff"></i></div>
+      </div>
+      <div class="photo-slot filled">
+        <div class="photo-emoji grad-1">🏃</div>
+        <div class="photo-del"><i data-lucide="x" style="width:11px;height:11px;stroke:#fff"></i></div>
+      </div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+    </div>
+    <div style="text-align:center;padding:10px 20px" class="t-xs">Tap + to add · Tap photo to set primary · Drag to reorder</div>
+    <div style="margin:8px 20px;background:rgba(200,255,0,.05);border:1px solid rgba(200,255,0,.15);border-radius:var(--r-lg);padding:14px;display:flex;gap:10px;align-items:flex-start">
+      <i data-lucide="lightbulb" style="width:18px;height:18px;stroke:var(--volt);flex-shrink:0;margin-top:1px"></i>
+      <span class="t-sm"><strong style="color:var(--text)">Pro tip:</strong> Action shots in the gym get 2× more matches than selfies.</span>
+    </div>
+    <div style="padding:16px 20px">
+      <button class="btn btn-primary" onclick="go('s-ob4')">Continue <i data-lucide="arrow-right" style="width:18px;height:18px;stroke:#0a0a0a"></i></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ ONBOARDING 4 — Location ════════════════ -->
+<div class="screen" id="s-ob4">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-ob3')"><i data-lucide="arrow-left"></i></button>
+  <span class="t-xs">Step 4 of 4</span>
+  <div style="width:44px"></div>
+</div>
+<div class="prog-bar"><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div></div>
+<div class="scroll">
+  <div style="padding:0 20px">
+    <div class="t-title" style="margin-bottom:4px">Where do you train? 📍</div>
+    <div class="t-sm" style="margin-bottom:24px">Used to show nearby people. Never shared publicly.</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn btn-primary" onclick="go('s-done')">
+        <i data-lucide="map-pin" style="width:18px;height:18px;stroke:#0a0a0a"></i> Use my location
+      </button>
+      <div style="display:flex;align-items:center;gap:12px"><div class="div" style="flex:1;margin:0"></div><span class="t-xs">or enter city</span><div class="div" style="flex:1;margin:0"></div></div>
+      <div class="field"><label class="t-label">City</label><input class="input" placeholder="Mumbai, India" value="Mumbai, India"></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:14px;display:flex;gap:10px;align-items:flex-start">
+        <i data-lucide="lock" style="width:16px;height:16px;stroke:var(--subtle);flex-shrink:0;margin-top:1px"></i>
+        <span class="t-xs" style="line-height:1.6">Your exact location is never shown. We only display distance (e.g. "3 km away").</span>
+      </div>
+      <button class="btn btn-secondary" onclick="go('s-done')">Enter city instead</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ ONBOARDING DONE ════════════════ -->
+<div class="screen" id="s-done">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;gap:20px">
+  <div style="width:96px;height:96px;border-radius:50%;background:var(--rose-dim);border:2px solid rgba(255,107,157,.4);display:flex;align-items:center;justify-content:center;font-size:48px">🎉</div>
+  <div>
+    <div class="t-title" style="margin-bottom:10px">You're set, <span class="gradient-text">Alex!</span></div>
+    <div class="t-sm">Your profile is live. Time to find your training partner.</div>
+  </div>
+  <div class="pills" style="justify-content:center">
+    <span class="tag green">🏋️ Lifting</span>
+    <span class="tag blue">🔻 Cut</span>
+    <span class="tag">☀️ Mornings</span>
+  </div>
+  <div class="vbadge"><i data-lucide="shield-check" style="width:11px;height:11px;stroke:var(--green)"></i> Profile complete</div>
+  <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="go('s-disc')">
+    Start swiping <i data-lucide="flame" style="width:18px;height:18px;stroke:#0a0a0a"></i>
+  </button>
+</div>
+</div>
+
+<!-- ════════════════ DISCOVER ════════════════ -->
+<div class="screen" id="s-disc">
+<div class="topbar">
+  <div class="logo">Spot<span>Me</span></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn-icon" onclick="showFilter()"><i data-lucide="sliders-horizontal"></i></button>
+    <button class="btn-icon" style="position:relative" onclick="go('s-matches')">
+      <i data-lucide="message-circle"></i>
+      <span style="position:absolute;top:-2px;right:-2px;background:var(--rose);color:#fff;border-radius:99px;font-size:9px;font-weight:800;padding:1px 5px;min-width:16px;text-align:center">3</span>
+    </button>
+  </div>
+</div>
+<div class="swipe-area" id="swipe-area">
+  <div class="card-wrap" id="card-wrap">
+    <div id="card-stack" style="position:relative;width:100%;height:100%"></div>
+  </div>
+  <div id="disc-empty" style="display:none;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:32px">
+    <i data-lucide="map-pin-off" style="width:48px;height:48px;stroke:var(--subtle)"></i>
+    <div class="t-head">No one nearby yet</div>
+    <div class="t-sm">Widen your radius or check back tomorrow.</div>
+    <button class="btn btn-outline btn-sm" style="width:auto;padding:0 24px" onclick="showFilter()">Adjust radius</button>
+  </div>
+</div>
+<div class="actions">
+  <button class="act-btn pass" onclick="swipe('left')"><i data-lucide="x"></i></button>
+  <button class="act-btn spr" onclick="swipe('super')"><i data-lucide="star"></i></button>
+  <button class="act-btn like" onclick="swipe('right')"><i data-lucide="heart"></i></button>
+</div>
+<div class="botnav">
+  <div class="nav-item active" onclick="go('s-disc')"><i data-lucide="flame"></i><span>Discover</span></div>
+  <div class="nav-item nav-rose" onclick="go('s-matches')">
+    <div class="nav-badge" data-count="3"><i data-lucide="message-circle"></i></div><span>Matches</span>
+  </div>
+  <div class="nav-item" onclick="go('s-profile')"><i data-lucide="user"></i><span>Profile</span></div>
+</div>
+<!-- Match overlay -->
+<div class="match-overlay" id="match-ol">
+  <div class="t-xs" style="letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">It's a match!</div>
+  <div class="match-big gradient-text">You're a fit 🔥</div>
+  <div class="match-avatars"><div class="match-av">🏋️</div><div class="match-av" id="m-them">🏃</div></div>
+  <div class="t-sm" style="max-width:240px;margin-bottom:28px">You and <strong id="m-name" style="color:var(--text)"></strong> both swiped right. Same goals, same grind.</div>
+  <div style="display:flex;flex-direction:column;gap:10px;width:100%">
+    <button class="btn btn-primary" onclick="go('s-chat');closeMatch()">
+      <i data-lucide="message-circle" style="width:18px;height:18px;stroke:#0a0a0a"></i> Send a message
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="closeMatch()">Keep swiping</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ MATCHES ════════════════ -->
+<div class="screen" id="s-matches">
+<div class="topbar">
+  <div class="logo">Spot<span>Me</span></div>
+  <button class="btn-icon" onclick="go('s-disc')"><i data-lucide="x"></i></button>
+</div>
+<div class="scroll">
+  <!-- New matches -->
+  <div style="padding:0 20px 16px">
+    <div class="t-label" style="margin-bottom:12px">New matches</div>
+    <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:4px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0" onclick="go('s-chat')">
+        <div style="position:relative">
+          <div style="width:66px;height:66px;border-radius:50%;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:34px;border:2.5px solid var(--rose);box-shadow:0 0 16px var(--rose-glow)">🏃</div>
+          <div style="position:absolute;bottom:1px;right:1px;width:14px;height:14px;border-radius:50%;background:var(--volt);border:2px solid var(--bg)"></div>
+        </div>
+        <span class="t-xs" style="font-weight:700;color:var(--muted)">Sarah</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0">
+        <div style="width:66px;height:66px;border-radius:50%;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:34px;border:2.5px solid var(--rose);opacity:.7">🧗</div>
+        <span class="t-xs" style="font-weight:700;color:var(--muted)">Priya</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0">
+        <div style="width:66px;height:66px;border-radius:50%;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:34px;border:2.5px solid var(--border2)">🥊</div>
+        <span class="t-xs" style="font-weight:700;color:var(--muted)">Meera</span>
+      </div>
+    </div>
+  </div>
+  <div class="div" style="margin:0 20px 0"></div>
+  <div class="t-label" style="padding:14px 20px 8px">Messages</div>
+  <!-- Rows -->
+  <div onclick="go('s-chat')" style="display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s" onmousedown="this.style.background='var(--elevated)'" onmouseup="this.style.background=''">
+    <div style="position:relative">
+      <div style="width:54px;height:54px;border-radius:50%;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:28px">🏃</div>
+      <div style="position:absolute;bottom:0;right:0;width:13px;height:13px;border-radius:50%;background:var(--green);border:2px solid var(--bg)"></div>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <span style="font-weight:700;font-size:15px">Sarah, 27</span>
+        <span class="t-xs">2m ago</span>
+      </div>
+      <div class="t-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">Let's hit the track Sunday 🏃‍♀️</div>
+    </div>
+    <span style="background:var(--rose);color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:2px 7px;flex-shrink:0">2</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--border)">
+    <div style="width:54px;height:54px;border-radius:50%;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:28px">🧗</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <span style="font-weight:700;font-size:15px">Priya, 25</span>
+        <span class="t-xs">1h ago</span>
+      </div>
+      <div class="t-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">Which gym do you train at?</div>
+    </div>
+    <span style="background:var(--rose);color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:2px 7px;flex-shrink:0">1</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--border)">
+    <div style="width:54px;height:54px;border-radius:50%;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:28px">🏋️</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <span style="font-weight:700;font-size:15px">Riya, 29</span>
+        <span class="t-xs">Yesterday</span>
+      </div>
+      <div class="t-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;color:var(--subtle)">You: What's your PR on deadlift?</div>
+    </div>
+  </div>
+  <div class="empty-state">
+    <i data-lucide="flame" style="width:40px;height:40px;stroke:var(--subtle)"></i>
+    <div class="t-sm">Keep swiping — your next training partner is out there.</div>
+    <button class="btn btn-primary btn-sm" style="width:auto;padding:0 24px" onclick="go('s-disc')">Back to Discover</button>
+  </div>
+</div>
+<div class="botnav">
+  <div class="nav-item" onclick="go('s-disc')"><i data-lucide="flame"></i><span>Discover</span></div>
+  <div class="nav-item nav-rose active" onclick="go('s-matches')"><i data-lucide="message-circle"></i><span>Matches</span></div>
+  <div class="nav-item" onclick="go('s-profile')"><i data-lucide="user"></i><span>Profile</span></div>
+</div>
+</div>
+
+<!-- ════════════════ CHAT ════════════════ -->
+<div class="screen" id="s-chat">
+<div class="topbar" style="border-bottom:1px solid var(--border);padding-bottom:10px">
+  <button class="btn-icon" onclick="go('s-matches')"><i data-lucide="arrow-left"></i></button>
+  <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;justify-content:center" onclick="go('s-uprofile')">
+    <div style="width:38px;height:38px;border-radius:50%;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:22px">🏃</div>
+    <div>
+      <div style="font-size:15px;font-weight:700;line-height:1.2">Sarah, 27</div>
+      <div style="font-size:11px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:4px">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span> Online
+      </div>
+    </div>
+  </div>
+  <button class="btn-icon" id="chat-menu-btn" onclick="toggleChatMenu()"><i data-lucide="more-vertical"></i></button>
+</div>
+<!-- Chat dropdown -->
+<div id="chat-menu" style="display:none;position:absolute;top:68px;right:16px;background:var(--elevated);border:1px solid var(--border2);border-radius:var(--r-xl);z-index:50;min-width:185px;box-shadow:0 8px 32px rgba(0,0,0,.5);overflow:hidden">
+  <div class="modal-action" onclick="go('s-uprofile');closeChatMenu()"><i data-lucide="user" style="stroke:var(--muted)"></i> View profile</div>
+  <div class="modal-action" onclick="closeChatMenu()" style="color:var(--muted)"><i data-lucide="heart-off" style="stroke:var(--muted)"></i> Unmatch</div>
+  <div class="modal-action" style="color:var(--danger)" onclick="showReport()"><i data-lucide="flag" style="stroke:var(--danger)"></i> Report</div>
+  <div class="modal-action" style="color:var(--danger)" onclick="showBlock()"><i data-lucide="slash" style="stroke:var(--danger)"></i> Block</div>
+</div>
+<!-- Icebreakers -->
+<div class="icebreakers" id="icebreakers">
+  <div class="ice-chip" onclick="useIce(this)">What's your current PR? 🏋️</div>
+  <div class="ice-chip" onclick="useIce(this)">Morning or evening sessions?</div>
+  <div class="ice-chip" onclick="useIce(this)">Cutting season or bulking? 💪</div>
+  <div class="ice-chip" onclick="useIce(this)">Favourite post-workout meal?</div>
+  <div class="ice-chip" onclick="useIce(this)">Train alone or with a partner?</div>
+</div>
+<div class="scroll" id="chat-msgs" style="display:flex;flex-direction:column;gap:10px;padding:12px 16px 8px">
+  <div style="text-align:center;padding:4px"><span style="background:var(--elevated);border-radius:99px;padding:5px 14px;font-size:11px;color:var(--subtle)">It's a match! You both love lifting 🏋️</span></div>
+  <div class="chat-row recv"><div class="chat-bubble recv">Hey! I see you're also doing a cut 🔻 how's the deficit going?</div><span class="chat-time">9:41 AM</span></div>
+  <div class="chat-row sent"><div class="chat-bubble sent">It's rough ngl 😅 -400 kcal and still trying to hit PRs</div><span class="chat-time">9:43 AM</span></div>
+  <div class="chat-row recv"><div class="chat-bubble recv">Same! I do 5am sessions to beat the hunger window 😂 which gym?</div><span class="chat-time">9:45 AM</span></div>
+  <div class="chat-row sent"><div class="chat-bubble sent">Gold's Gym Bandra. You?</div><span class="chat-time">9:46 AM</span></div>
+  <div class="chat-row recv"><div class="chat-bubble recv">Let's hit the track Sunday 🏃‍♀️</div><span class="chat-time">9:47 AM</span></div>
+  <div class="chat-row recv"><div class="chat-bubble recv" style="color:var(--subtle);font-style:italic;background:rgba(31,34,41,.8)">Typing…</div></div>
+</div>
+<!-- Composer -->
+<div style="display:flex;align-items:center;gap:10px;padding:10px 14px calc(var(--safe-bot) + 10px);border-top:1px solid var(--border);flex-shrink:0">
+  <input class="input" id="chat-in" placeholder="Say something 💬" style="flex:1;min-height:44px;padding:11px 15px" onkeydown="if(event.key==='Enter')sendMsg()">
+  <button style="width:44px;height:44px;border-radius:50%;background:var(--rose);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;box-shadow:0 4px 16px var(--rose-glow)" onclick="sendMsg()" onmousedown="this.style.background='var(--rose2)'" onmouseup="this.style.background='var(--rose)'">
+    <i data-lucide="send" style="width:18px;height:18px;stroke:#fff"></i>
+  </button>
+</div>
+</div>
+
+<!-- ════════════════ USER PROFILE (other) ════════════════ -->
+<div class="screen" id="s-uprofile">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-chat')"><i data-lucide="arrow-left"></i></button>
+  <div class="t-head" style="font-size:17px">Sarah's Profile</div>
+  <button class="btn-icon"><i data-lucide="more-vertical"></i></button>
+</div>
+<div class="scroll">
+  <div style="position:relative;margin:0 16px;height:320px;border-radius:var(--r-2xl);overflow:hidden" class="grad-1">
+    <div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:110px">🏃</div>
+    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),transparent 55%)"></div>
+    <div style="position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:5px">
+      <div style="height:3px;width:20px;border-radius:99px;background:var(--green)"></div>
+      <div style="height:3px;width:6px;border-radius:99px;background:rgba(255,255,255,.3)"></div>
+    </div>
+  </div>
+  <div style="padding:16px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="font-size:26px;font-weight:900;letter-spacing:-.03em">Sarah, 27</div>
+      <div class="vbadge"><i data-lucide="shield-check"></i> Verified</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-bottom:10px">
+      <i data-lucide="map-pin" style="width:14px;height:14px;stroke:var(--muted)"></i> Mumbai · 3 km away
+    </div>
+    <div class="compat" style="margin-bottom:14px"><i data-lucide="zap"></i> 91% compatible</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px">
+      <span class="tag green">🏃 Running</span>
+      <span class="tag blue">🔻 Cut</span>
+      <span class="tag">🌅 Early AM</span>
+      <span class="tag">⚡ Intermediate</span>
+      <span class="tag">5× week</span>
+    </div>
+    <div class="div"></div>
+    <div style="padding:12px 0;font-size:14px;color:var(--muted);line-height:1.65">Training for my first half-marathon. 5AM runner. Meal prep Sunday is non-negotiable 🥗</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-primary" onclick="go('s-chat')" style="flex:1"><i data-lucide="message-circle" style="width:18px;height:18px;stroke:#0a0a0a"></i> Message</button>
+      <button class="btn btn-danger btn-sm" style="width:44px;padding:0" onclick="showReport()"><i data-lucide="flag" style="width:17px;height:17px;stroke:var(--danger)"></i></button>
+      <button class="btn btn-danger btn-sm" style="width:44px;padding:0" onclick="showBlock()"><i data-lucide="slash" style="width:17px;height:17px;stroke:var(--danger)"></i></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ PROFILE (own) ════════════════ -->
+<div class="screen" id="s-profile">
+<div class="topbar">
+  <div class="logo">Spot<span>Me</span></div>
+  <button class="btn btn-secondary btn-sm" style="width:auto;padding:0 16px" onclick="go('s-editprofile')">
+    <i data-lucide="edit-3" style="width:15px;height:15px;stroke:var(--text)"></i> Edit
+  </button>
+</div>
+<div class="scroll">
+  <div class="profile-photo grad-3">
+    <div style="font-size:110px">🏋️</div>
+    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8),transparent 55%)"></div>
+    <div class="profile-photo-dots">
+      <div class="profile-dot on"></div>
+      <div class="profile-dot"></div>
+    </div>
+  </div>
+  <div style="padding:16px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="font-size:28px;font-weight:900;letter-spacing:-.03em">Alex, 29</div>
+      <div class="vbadge"><i data-lucide="shield-check"></i> Verified</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-bottom:12px">
+      <i data-lucide="map-pin" style="width:14px;height:14px;stroke:var(--muted)"></i> Mumbai · Profile
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px">
+      <span class="tag green">🏋️ Lifting</span><span class="tag blue">🔻 Cut</span><span class="tag">☀️ Mornings</span><span class="tag">⚡ Intermediate</span><span class="tag">4× week</span>
+    </div>
+    <div class="div"></div>
+    <div style="padding:12px 0">
+      <div class="t-label" style="margin-bottom:6px">Looking for</div>
+      <div style="font-size:14px">Dating + Gym partner</div>
+    </div>
+    <div class="div"></div>
+    <div style="padding:12px 0">
+      <div class="t-label" style="margin-bottom:6px">About</div>
+      <div style="font-size:14px;color:var(--muted);line-height:1.65">Currently on a cut. Love 5AM sessions before the gym gets crowded. Looking for someone who doesn't skip leg day 🦵</div>
+    </div>
+    <!-- Strava card -->
+    <div style="background:rgba(255,100,0,.06);border:1px solid rgba(255,100,0,.2);border-radius:var(--r-xl);padding:16px;display:flex;align-items:center;gap:12px;margin-top:4px">
+      <div style="font-size:28px">🟠</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700">Strava connected</div>
+        <div class="t-xs" style="margin-top:3px">18 workouts · 4.2× avg/week</div>
+      </div>
+      <div class="vbadge"><i data-lucide="check-circle"></i></div>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn btn-secondary" onclick="go('s-settings')">
+        <i data-lucide="settings" style="width:17px;height:17px;stroke:var(--muted)"></i> Settings
+      </button>
+    </div>
+  </div>
+</div>
+<div class="botnav">
+  <div class="nav-item" onclick="go('s-disc')"><i data-lucide="flame"></i><span>Discover</span></div>
+  <div class="nav-item nav-rose" onclick="go('s-matches')"><i data-lucide="message-circle"></i><span>Matches</span></div>
+  <div class="nav-item active" onclick="go('s-profile')"><i data-lucide="user"></i><span>Profile</span></div>
+</div>
+</div>
+
+<!-- ════════════════ EDIT PROFILE ════════════════ -->
+<div class="screen" id="s-editprofile">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-profile')"><i data-lucide="arrow-left"></i></button>
+  <div style="font-size:17px;font-weight:700">Edit Profile</div>
+  <button style="font-size:14px;font-weight:700;color:var(--green);background:none;border:none;cursor:pointer;padding:8px" onclick="go('s-profile')">Save</button>
+</div>
+<div class="scroll">
+  <div style="padding:16px 0 8px">
+    <div class="t-label" style="padding:0 20px 10px">Photos</div>
+    <div class="photo-grid">
+      <div class="photo-slot filled"><div class="photo-emoji grad-3">🏋️</div><div class="photo-primary">Primary</div><div class="photo-del"><i data-lucide="x" style="width:11px;height:11px;stroke:#fff"></i></div></div>
+      <div class="photo-slot filled"><div class="photo-emoji grad-1">🏃</div><div class="photo-del"><i data-lucide="x" style="width:11px;height:11px;stroke:#fff"></i></div></div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+      <div class="photo-slot"><i data-lucide="plus" style="width:22px;height:22px;stroke:var(--subtle)"></i></div>
+    </div>
+  </div>
+  <div class="div" style="margin:14px 20px 0"></div>
+  <div style="padding:16px 20px;display:flex;flex-direction:column;gap:16px">
+    <div class="field"><label class="t-label">Display name</label><input class="input" value="Alex"></div>
+    <div class="field"><label class="t-label">Date of birth (permanent)</label><input class="input" value="April 15, 1996" disabled></div>
+    <div class="field"><label class="t-label">Bio</label><textarea class="input">Currently on a cut. Love 5AM sessions. Looking for someone who doesn't skip leg day 🦵</textarea></div>
+    <div class="field">
+      <label class="t-label">Training style</label>
+      <div class="pills" id="e-ts">
+        <div class="pill on" onclick="pill(this,'e-ts')">🏋️ Lifting</div>
+        <div class="pill" onclick="pill(this,'e-ts')">⚡ CrossFit</div>
+        <div class="pill" onclick="pill(this,'e-ts')">🏃 Running</div>
+        <div class="pill" onclick="pill(this,'e-ts')">🔥 Hyrox</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="t-label">Goal</label>
+      <div class="pills" id="e-goal">
+        <div class="pill on" onclick="pill(this,'e-goal')">🔻 Cut</div>
+        <div class="pill" onclick="pill(this,'e-goal')">📈 Bulk</div>
+        <div class="pill" onclick="pill(this,'e-goal')">⚖️ Maintain</div>
+        <div class="pill" onclick="pill(this,'e-goal')">🏆 Event prep</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="go('s-profile')">Save changes</button>
+  </div>
+  <div style="height:24px"></div>
+</div>
+</div>
+
+<!-- ════════════════ SETTINGS ════════════════ -->
+<div class="screen" id="s-settings">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-profile')"><i data-lucide="arrow-left"></i></button>
+  <div style="font-size:17px;font-weight:700">Settings</div>
+  <div style="width:44px"></div>
+</div>
+<div class="scroll">
+  <div class="t-label" style="padding:16px 20px 8px">Account</div>
+  <div class="settings-section">
+    <div class="settings-row">
+      <div class="settings-icon" style="background:var(--blue-dim)"><i data-lucide="user" style="stroke:var(--blue)"></i></div>
+      <span class="settings-label">Account info</span>
+      <div class="settings-arrow"><i data-lucide="chevron-right"></i></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-icon" style="background:var(--green-dim)"><i data-lucide="pause-circle" style="stroke:var(--green)"></i></div>
+      <div style="flex:1">
+        <div class="settings-label">Pause profile</div>
+        <div class="t-xs" style="margin-top:2px">Hide from Discover</div>
+      </div>
+      <div class="toggle" id="tog-pause" onclick="this.classList.toggle('on')"></div>
+    </div>
+  </div>
+
+  <div class="t-label" style="padding:4px 20px 8px">Discovery</div>
+  <div class="settings-section">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+      <div class="slider-row"><span style="font-size:14px;font-weight:600">Max distance</span><span style="font-size:14px;font-weight:800;color:var(--green)" id="dist-v">25 km</span></div>
+      <input type="range" min="1" max="100" value="25" oninput="document.getElementById('dist-v').textContent=this.value+' km'">
+    </div>
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+      <div class="slider-row"><span style="font-size:14px;font-weight:600">Age range</span><span style="font-size:14px;font-weight:800;color:var(--green)">22 – 35</span></div>
+      <input type="range" min="18" max="60" value="22">
+    </div>
+    <div class="settings-row">
+      <div class="settings-label">Verified only</div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+  </div>
+
+  <div class="t-label" style="padding:4px 20px 8px">Verification</div>
+  <div class="settings-section">
+    <div class="settings-row">
+      <div style="font-size:26px;flex-shrink:0">🟠</div>
+      <div style="flex:1">
+        <div class="settings-label">Strava</div>
+        <div style="font-size:12px;color:var(--green);font-weight:600">● Connected</div>
+      </div>
+      <div class="settings-arrow"><i data-lucide="chevron-right"></i></div>
+    </div>
+  </div>
+
+  <div class="t-label" style="padding:4px 20px 8px">Notifications</div>
+  <div class="settings-section">
+    <div class="settings-row">
+      <div class="settings-icon" style="background:rgba(255,176,32,.1)"><i data-lucide="bell" style="stroke:var(--warn)"></i></div>
+      <div class="settings-label">Push notifications</div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-icon" style="background:var(--blue-dim)"><i data-lucide="mail" style="stroke:var(--blue)"></i></div>
+      <div class="settings-label">Email digest</div>
+      <div class="toggle" onclick="this.classList.toggle('on')"></div>
+    </div>
+  </div>
+
+  <div class="t-label" style="padding:4px 20px 8px">Privacy</div>
+  <div class="settings-section">
+    <div class="settings-row">
+      <div class="settings-icon" style="background:var(--blue-dim)"><i data-lucide="download" style="stroke:var(--blue)"></i></div>
+      <div class="settings-label">Export my data</div>
+      <div class="settings-arrow"><i data-lucide="chevron-right"></i></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-icon" style="background:rgba(255,77,109,.1)"><i data-lucide="slash" style="stroke:var(--danger)"></i></div>
+      <div class="settings-label">Blocked users</div>
+      <div class="settings-arrow"><i data-lucide="chevron-right"></i></div>
+    </div>
+  </div>
+
+  <div class="t-label" style="padding:4px 20px 8px;color:var(--danger)">Danger zone</div>
+  <div class="settings-section">
+    <div class="settings-row">
+      <div class="settings-icon" style="background:rgba(255,77,109,.1)"><i data-lucide="trash-2" style="stroke:var(--danger)"></i></div>
+      <div style="color:var(--danger);font-weight:600;font-size:15px">Delete account</div>
+      <div class="settings-arrow"><i data-lucide="chevron-right" style="stroke:var(--danger)"></i></div>
+    </div>
+  </div>
+
+  <div style="padding:16px 20px 40px">
+    <button class="btn btn-ghost" onclick="go('s-land')" style="color:var(--danger);border-color:rgba(255,77,109,.3)">
+      <i data-lucide="log-out" style="width:17px;height:17px;stroke:var(--danger)"></i> Sign out
+    </button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ ADMIN ════════════════ -->
+<div class="screen" id="s-admin">
+<div class="topbar">
+  <button class="btn-icon" onclick="go('s-profile')"><i data-lucide="arrow-left"></i></button>
+  <div style="font-size:17px;font-weight:700">Admin</div>
+  <div style="background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.3);border-radius:var(--r-full);padding:4px 10px;font-size:10px;font-weight:800;color:var(--warn);letter-spacing:.06em">ADMIN</div>
+</div>
+<div class="scroll">
+  <div style="padding:4px 20px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="stat-card"><div class="stat-num" style="color:var(--danger)">7</div><div class="t-xs" style="margin-top:4px">Open reports</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">142</div><div class="t-xs" style="margin-top:4px">New users (24h)</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--blue)">389</div><div class="t-xs" style="margin-top:4px">Matches (24h)</div></div>
+    <div class="stat-card"><div class="stat-num">3</div><div class="t-xs" style="margin-top:4px">Banned users</div></div>
+  </div>
+  <div class="t-label" style="padding:0 20px 10px">Open Reports</div>
+  <div style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="report-row">
+      <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,77,109,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i data-lucide="slash" style="width:20px;height:20px;stroke:var(--danger)"></i></div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700">Fake profile</div>
+        <div style="font-size:12px;color:var(--danger);font-weight:600">Reported by @user_2441</div>
+        <div class="t-xs" style="margin-top:2px">2 hours ago</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn btn-danger btn-sm" style="width:auto;padding:0 14px;font-size:11px">Ban</button>
+        <button class="btn btn-ghost btn-sm" style="width:auto;padding:0 14px;font-size:11px">Dismiss</button>
+      </div>
+    </div>
+    <div class="report-row">
+      <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,176,32,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i data-lucide="alert-triangle" style="width:20px;height:20px;stroke:var(--warn)"></i></div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700">Inappropriate photos</div>
+        <div style="font-size:12px;color:var(--danger);font-weight:600">Reported by @user_1882</div>
+        <div class="t-xs" style="margin-top:2px">5 hours ago</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn btn-danger btn-sm" style="width:auto;padding:0 14px;font-size:11px">Ban</button>
+        <button class="btn btn-ghost btn-sm" style="width:auto;padding:0 14px;font-size:11px">Dismiss</button>
+      </div>
+    </div>
+  </div>
+  <div style="padding:16px 20px 40px">
+    <div class="field"><input class="input" placeholder="Search by email or name…"></div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ 404 ════════════════ -->
+<div class="screen" id="s-404">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;gap:16px">
+  <i data-lucide="map-pin-off" style="width:56px;height:56px;stroke:var(--subtle)"></i>
+  <div class="t-title">Page not found</div>
+  <div class="t-sm">That page doesn't exist or was moved.</div>
+  <button class="btn btn-primary" style="width:auto;padding:0 32px;margin-top:8px" onclick="go('s-disc')">Back to Discover</button>
+</div>
+</div>
+
+<!-- ════════════════ THANKS ════════════════ -->
+<div class="screen" id="s-thanks">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;gap:18px">
+  <div style="width:88px;height:88px;border-radius:50%;background:var(--rose-dim);border:2px solid rgba(255,107,157,.3);display:flex;align-items:center;justify-content:center;font-size:44px">🎉</div>
+  <div>
+    <div class="t-title" style="margin-bottom:8px">You're in.<br><span class="gradient-text">We'll keep you posted.</span></div>
+    <div class="t-sm">We launch city by city. Bring friends to speed it up.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;width:100%">
+    <button class="btn btn-primary" onclick="toast('🔗','Link copied!','Share with your gym crew')">
+      <i data-lucide="link" style="width:18px;height:18px;stroke:#0a0a0a"></i> Share SpotMe
+    </button>
+    <button class="btn btn-outline"><i data-lucide="instagram" style="width:18px;height:18px;stroke:var(--blue)"></i> Follow on Instagram</button>
+    <button class="btn btn-ghost btn-sm" onclick="go('s-land')">← Back home</button>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════ MODALS ════════════════ -->
+<!-- Filter sheet -->
+<div class="modal-backdrop" id="mod-filter">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Discovery Filters</div>
+    <div style="padding:0 20px;display:flex;flex-direction:column;gap:18px">
+      <div>
+        <div class="slider-row"><span style="font-size:14px;font-weight:600">Distance</span><span style="font-size:14px;font-weight:800;color:var(--green)" id="f-dist">25 km</span></div>
+        <input type="range" min="1" max="100" value="25" oninput="document.getElementById('f-dist').textContent=this.value+' km'">
+      </div>
+      <div>
+        <div class="slider-row"><span style="font-size:14px;font-weight:600">Min age</span><span style="font-size:14px;font-weight:800;color:var(--green)" id="f-age">22</span></div>
+        <input type="range" min="18" max="60" value="22" oninput="document.getElementById('f-age').textContent=this.value">
+      </div>
+      <div class="field">
+        <label class="t-label">Training style</label>
+        <div class="pills" id="f-style">
+          <div class="pill on" onclick="pill(this,'f-style')">Any</div>
+          <div class="pill" onclick="pill(this,'f-style')">Lifting</div>
+          <div class="pill" onclick="pill(this,'f-style')">Running</div>
+          <div class="pill" onclick="pill(this,'f-style')">CrossFit</div>
+          <div class="pill" onclick="pill(this,'f-style')">Hyrox</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:14px;font-weight:600">Verified only</span>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <button class="btn btn-primary" onclick="closeModal('mod-filter')">Apply filters</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('mod-filter')" style="margin-bottom:8px">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report modal -->
+<div class="modal-backdrop" id="mod-report">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="color:var(--danger)">Report Profile</div>
+    <div id="report-options">
+      <div class="modal-action" onclick="submitReport(this)"><i data-lucide="image-off" style="stroke:var(--muted)"></i> Inappropriate photos</div>
+      <div class="modal-action" onclick="submitReport(this)"><i data-lucide="user-x" style="stroke:var(--muted)"></i> Fake profile</div>
+      <div class="modal-action" onclick="submitReport(this)"><i data-lucide="message-square-off" style="stroke:var(--muted)"></i> Harassment</div>
+      <div class="modal-action" onclick="submitReport(this)"><i data-lucide="shield-off" style="stroke:var(--muted)"></i> Spam</div>
+      <div class="modal-action" onclick="submitReport(this)"><i data-lucide="alert-triangle" style="stroke:var(--muted)"></i> Underage</div>
+      <div class="modal-action" onclick="submitReport(this)"><i data-lucide="more-horizontal" style="stroke:var(--muted)"></i> Other</div>
+    </div>
+    <div style="padding:0 20px 8px">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('mod-report')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Block modal -->
+<div class="modal-backdrop" id="mod-block">
+  <div class="modal-sheet" style="padding-bottom:32px">
+    <div class="modal-handle"></div>
+    <div style="padding:0 20px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
+      <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,77,109,.1);display:flex;align-items:center;justify-content:center">
+        <i data-lucide="slash" style="width:26px;height:26px;stroke:var(--danger)"></i>
+      </div>
+      <div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:6px">Block Sarah?</div>
+        <div class="t-sm">They won't see you, you won't see them. This can't be undone from their side.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:4px">
+        <button class="btn btn-danger" onclick="closeModal('mod-block');toast('🚫','User blocked','Sarah has been removed from your feed')">Block user</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('mod-block')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toast-icon" style="font-size:22px"></span>
+  <div><div id="toast-text" style="font-size:14px;font-weight:700"></div><div id="toast-sub" class="t-xs" style="margin-top:2px"></div></div>
+</div>
+
+<!-- ════════════════ DEMO NAV ════════════════ -->
+<div id="demo-btn" onclick="toggleDemo()">🗺️</div>
+<div id="demo-menu">
+  <div class="dm-label">Prototype Screens</div>
+  <div class="dm-grid">
+    <button onclick="go('s-land');closeDemo()">🏠 Landing</button>
+    <button onclick="go('s-sign');closeDemo()">🔑 Sign In</button>
+    <button onclick="go('s-ob1');closeDemo()">👤 Step 1</button>
+    <button onclick="go('s-ob2');closeDemo()">💪 Step 2</button>
+    <button onclick="go('s-ob3');closeDemo()">📸 Step 3</button>
+    <button onclick="go('s-ob4');closeDemo()">📍 Step 4</button>
+    <button onclick="go('s-disc');closeDemo()">🔥 Discover</button>
+    <button onclick="go('s-matches');closeDemo()">💬 Matches</button>
+    <button onclick="go('s-chat');closeDemo()">💭 Chat</button>
+    <button onclick="go('s-profile');closeDemo()">👤 Profile</button>
+    <button onclick="go('s-settings');closeDemo()">⚙️ Settings</button>
+    <button onclick="go('s-admin');closeDemo()">🛡️ Admin</button>
+    <button onclick="go('s-404');closeDemo()">⚠️ 404</button>
+    <button onclick="go('s-thanks');closeDemo()">🎉 Thanks</button>
+  </div>
+</div>
+
+</div></div>
+
+<script>
+// ── Navigation ────────────────────────────────────────────
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const t=document.getElementById(id);
+  if(t){t.classList.add('active');}
+  closeDemo();
+  lucide.createIcons();
+}
+
+// ── Pill select ───────────────────────────────────────────
+function pill(el,gid){
+  document.getElementById(gid).querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── Waitlist ──────────────────────────────────────────────
+function joinWaitlist(){
+  const v=document.getElementById('w-email').value;
+  if(!v||!v.includes('@')){toast('❗','Enter a valid email','Required to join');return;}
+  go('s-thanks');
+}
+
+// ── Toast ─────────────────────────────────────────────────
+let toastT;
+function toast(icon,text,sub){
+  const el=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-text').textContent=text;
+  document.getElementById('toast-sub').textContent=sub||'';
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ── Chat ──────────────────────────────────────────────────
+function sendMsg(){
+  const inp=document.getElementById('chat-in');
+  const msgs=document.getElementById('chat-msgs');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  const row=document.createElement('div');
+  row.className='chat-row sent';
+  row.innerHTML=`<div class="chat-bubble sent">${txt}</div><span class="chat-time">Now</span>`;
+  msgs.appendChild(row);
+  msgs.scrollTop=msgs.scrollHeight;
+  document.getElementById('icebreakers').style.display='none';
+  lucide.createIcons();
+}
+function useIce(el){
+  document.getElementById('chat-in').value=el.textContent.trim();
+  document.getElementById('chat-in').focus();
+}
+
+// ── Chat menu ─────────────────────────────────────────────
+function toggleChatMenu(){
+  const m=document.getElementById('chat-menu');
+  m.style.display=m.style.display==='none'?'block':'none';
+}
+function closeChatMenu(){document.getElementById('chat-menu').style.display='none';}
+document.addEventListener('click',e=>{
+  const m=document.getElementById('chat-menu'),b=document.getElementById('chat-menu-btn');
+  if(m&&b&&!m.contains(e.target)&&!b.contains(e.target))m.style.display='none';
+});
+
+// ── Modals ────────────────────────────────────────────────
+function showFilter(){openModal('mod-filter');}
+function showReport(){closeChatMenu();openModal('mod-report');}
+function showBlock(){closeChatMenu();openModal('mod-block');}
+function openModal(id){
+  const m=document.getElementById(id);
+  m.classList.add('show');
+  m.addEventListener('click',e=>{if(e.target===m)closeModal(id);},{once:true});
+}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function submitReport(el){
+  closeModal('mod-report');
+  toast('🚩','Report submitted','Our team will review within 24h');
+}
+
+// ── Match overlay ─────────────────────────────────────────
+function closeMatch(){document.getElementById('match-ol').classList.remove('show');}
+
+// ── Demo nav ──────────────────────────────────────────────
+function toggleDemo(){
+  const m=document.getElementById('demo-menu');
+  m.style.display=m.style.display==='none'?'block':'none';
+}
+function closeDemo(){document.getElementById('demo-menu').style.display='none';}
+
+// ── Swipe cards ───────────────────────────────────────────
+const profiles=[
+  {name:'Sarah',age:27,dist:'3 km',emoji:'🏃',grad:'grad-1',style:'Running',goal:'Cut',freq:'5×',time:'Early AM',compat:91,verified:true},
+  {name:'Priya',age:25,dist:'7 km',emoji:'🧗',grad:'grad-2',style:'Climbing',goal:'Health',freq:'4×',time:'Evening',compat:78,verified:false},
+  {name:'Riya',age:29,dist:'2 km',emoji:'🏋️',grad:'grad-3',style:'Lifting',goal:'Bulk',freq:'6×',time:'Morning',compat:86,verified:true},
+  {name:'Meera',age:26,dist:'12 km',emoji:'🥊',grad:'grad-4',style:'Combat',goal:'Cut',freq:'3×',time:'Midday',compat:72,verified:false},
+  {name:'Ananya',age:28,dist:'5 km',emoji:'⚡',grad:'grad-5',style:'CrossFit',goal:'Event prep',freq:'5×',time:'Early AM',compat:89,verified:true},
+];
+let ci=0;
+
+function renderCards(){
+  const stack=document.getElementById('card-stack');
+  const wrap=document.getElementById('card-wrap');
+  const empty=document.getElementById('disc-empty');
+  stack.innerHTML='';
+  const rem=profiles.slice(ci,ci+3).reverse();
+  if(!rem.length){empty.style.display='flex';wrap.style.display='none';lucide.createIcons();return;}
+  empty.style.display='none';wrap.style.display='block';
+  rem.forEach((p,i)=>{
+    const isTop=i===rem.length-1;
+    const scale=1-(rem.length-1-i)*0.04;
+    const ty=(rem.length-1-i)*12;
+    const card=document.createElement('div');
+    card.className='swipe-card';
+    card.style.cssText=`transform:scale(${scale}) translateY(${ty}px);z-index:${i};transition:transform .12s ease`;
+    card.innerHTML=`
+      <div class="card-photo ${p.grad}">
+        <div class="card-emoji">${p.emoji}</div>
+        <div class="card-grad"></div>
+        ${isTop?'<div class="like-stamp" id="ls">LIKE</div><div class="nope-stamp" id="ns">NOPE</div>':''}
+        <div class="card-info">
+          <div class="card-name">
+            ${p.name}, ${p.age}
+            ${p.verified?`<div class="vbadge" style="font-size:9px"><i data-lucide="shield-check" style="width:9px;height:9px;stroke:var(--green)"></i> Verified</div>`:''}
+          </div>
+          <div class="card-meta">
+            <i data-lucide="map-pin" style="width:12px;height:12px;stroke:rgba(245,247,250,.65)"></i>
+            ${p.dist} away · ${p.time}
+          </div>
+          <div class="card-tags">
+            <span class="tag green">${p.style}</span>
+            <span class="tag blue">${p.goal}</span>
+            <span class="tag">${p.freq} week</span>
+          </div>
+          <div class="card-compat">
+            <div class="compat"><i data-lucide="zap" style="width:11px;height:11px;stroke:var(--green)"></i> ${p.compat}% match</div>
+          </div>
+        </div>
+      </div>`;
+    if(isTop) setupSwipe(card,p);
+    stack.appendChild(card);
+  });
+  lucide.createIcons();
+}
+
+function swipe(dir){
+  if(ci>=profiles.length)return;
+  const p=profiles[ci]; ci++;
+  if(dir==='right'&&Math.random()>.35){
+    document.getElementById('m-name').textContent=p.name;
+    document.getElementById('m-them').textContent=p.emoji;
+    document.getElementById('match-ol').classList.add('show');
+  }
+  setTimeout(()=>{renderCards();},200);
+}
+
+function setupSwipe(card,p){
+  let sx=0,sy=0,dx=0,dragging=false;
+  const ls=card.querySelector('#ls');
+  const ns=card.querySelector('#ns');
+
+  const start=(x,y)=>{sx=x;sy=y;dx=0;dragging=true;};
+  const move=(x)=>{
+    if(!dragging)return;
+    dx=x-sx;
+    const rot=dx*0.07;
+    card.style.transform=`translateX(${dx}px) rotate(${rot}deg)`;
+    card.style.transition='none';
+    if(ls)ls.style.opacity=Math.max(0,Math.min(1,dx/80));
+    if(ns)ns.style.opacity=Math.max(0,Math.min(1,-dx/80));
+  };
+  const end=()=>{
+    if(!dragging)return;dragging=false;
+    card.style.transition='transform .35s cubic-bezier(.34,1.56,.64,1)';
+    if(Math.abs(dx)>100){
+      const d=dx>0?'right':'left';
+      card.style.transform=`translateX(${dx>0?700:-700}px) rotate(${dx>0?25:-25}deg)`;
+      card.style.opacity='0';
+      setTimeout(()=>swipe(d),350);
+    } else {
+      card.style.transform=`scale(1) translateY(0)`;
+      if(ls)ls.style.opacity='0';
+      if(ns)ns.style.opacity='0';
+      dx=0;
+    }
+  };
+
+  card.addEventListener('mousedown',e=>{start(e.clientX,e.clientY);e.preventDefault();});
+  window.addEventListener('mousemove',e=>{if(dragging)move(e.clientX);});
+  window.addEventListener('mouseup',end);
+  card.addEventListener('touchstart',e=>{start(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+  card.addEventListener('touchmove',e=>{move(e.touches[0].clientX);},{passive:true});
+  card.addEventListener('touchend',end,{passive:true});
+}
+
+// ── Init ──────────────────────────────────────────────────
+lucide.createIcons();
+renderCards();
+</script>
+</body>
+</html>
